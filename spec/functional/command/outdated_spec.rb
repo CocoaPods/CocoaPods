@@ -181,5 +181,23 @@ module Pod
       run_command('outdated', '--ignore-prerelease')
       UI.output.should.include('BlocksKit 1.0 -> (unused) (latest version 1.9)')
     end
+
+    it 'does not crash for pods that only have prerelease versions when ignoring prerelease versions' do
+      spec = Specification.new(nil, 'BlocksKit')
+      set = mock
+      set.stubs(:versions).returns([Version.new('2.0-beta'), Version.new('1.0-beta')])
+      set.stubs(:specification).returns(spec)
+
+      lockfile = mock
+      lockfile.stubs(:version).returns(Version.new('1.0-beta'))
+      lockfile.stubs(:pod_names).returns(%w(BlocksKit))
+
+      Command::Outdated.any_instance.stubs(:spec_sets).returns([set])
+      Command::Outdated.any_instance.stubs(:lockfile).returns(lockfile)
+      Command::Outdated.any_instance.stubs(:deprecated_pods).returns([])
+
+      run_command('outdated', '--ignore-prerelease')
+      UI.output.should.include('No pod updates are available.')
+    end
   end
 end

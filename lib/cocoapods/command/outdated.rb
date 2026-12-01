@@ -79,6 +79,8 @@ module Pod
           spec_sets.map do |set|
             spec = set.specification
             source_version = set.versions.find { |version| !@ignore_prerelease || !version.prerelease? }
+            # All the available versions may be prereleases, in which case there is nothing to compare against.
+            next if source_version.nil?
             pod_name = spec.root.name
             lockfile_version = lockfile.version(pod_name)
             if source_version > lockfile_version
