@@ -8,6 +8,25 @@ To install release candidates run `[sudo] gem install cocoapods --pre`
 
 ##### Enhancements
 
+* Remove the `nap` dependency, as nap's README now recommends using the
+  standard library. HTTP requests go through `Net::HTTP` (see the matching
+  cocoapods-core, cocoapods-trunk and cocoapods-plugins changes), which uses
+  its default certificate verification against the system trust store.  
+  [Matthew Mongeau](https://github.com/halogenandtoast)
+  [#12934](https://github.com/CocoaPods/CocoaPods/pull/12934)
+
+##### Bug Fixes
+
+* Standardize podspec JSON serialization to Ruby 2.7+ behavior. This may result in checksum changes for
+  projects using Ruby 2.6 (macOS System Ruby).  
+  [Eric Amorde](https://github.com/amorde)
+  [Core/#787](https://github.com/CocoaPods/Core/pull/787), [#12939](https://github.com/CocoaPods/CocoaPods/pull/12939)
+
+
+## 1.17.0 (2026-07-06)
+
+##### Enhancements
+
 * Added `--no-lint` option for `pod repo push` command to allow skipping Lint phase when publishing a Pod.  
   [Guillermo Mazzola](https://github.com/gmazzo)
   [#12706](https://github.com/CocoaPods/CocoaPods/pull/12706)
