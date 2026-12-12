@@ -105,6 +105,3 @@ on:
     branches:
       - master
       - "*-stable"
-      
-      - name: Attest Build Provenance
-  uses: actions/attest-build-provenance@v4.2.2
