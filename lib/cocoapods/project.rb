@@ -45,6 +45,7 @@ module Pod
     def initialize(path, skip_initialization = false,
                     object_version = Xcodeproj::Constants::DEFAULT_OBJECT_VERSION, pod_target_subproject: false)
       @uuid_prefix = Digest('SHA256').hexdigest(File.basename(path)).upcase
+      @uuid_counter = 0
       super(path, skip_initialization, object_version)
       @support_files_group = new_group('Targets Support Files')
       @refs_by_absolute_path = {}
@@ -68,7 +69,12 @@ module Pod
     # @return [Void]
     #
     def generate_available_uuid_list(count = 100)
-      start = @generated_uuids.size
+      # `UUIDGenerator#generate!` replaces `@generated_uuids` with the leftover
+      # `@available_uuids` array, so that array's size is no longer the number of
+      # UUIDs already issued. Keep a monotonic counter so later batches cannot
+      # restart at 0 and reuse IDs, including the root object's.
+      start = [@uuid_counter || 0, @generated_uuids.size].max
+      @uuid_counter = start + count
       uniques = Array.new(count) { |i| format('%.6s%07X0', @uuid_prefix, start + i) }
       @generated_uuids += uniques
       @available_uuids += uniques
