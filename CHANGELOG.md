@@ -17,6 +17,10 @@ To install release candidates run `[sudo] gem install cocoapods --pre`
 
 ##### Bug Fixes
 
+* Fix UUID collisions for objects created in `post_install` when `deterministic_uuids` is false.  
+  [Omar Fahlevi Munandar](https://github.com/SimplyMar)
+  [#12936](https://github.com/CocoaPods/CocoaPods/issues/12936)
+
 * Standardize podspec JSON serialization to Ruby 2.7+ behavior. This may result in checksum changes for
   projects using Ruby 2.6 (macOS System Ruby).  
   [Eric Amorde](https://github.com/amorde)

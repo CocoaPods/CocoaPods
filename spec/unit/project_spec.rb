@@ -45,6 +45,58 @@ module Pod
 
     #-------------------------------------------------------------------------#
 
+    describe 'UUID generation' do
+      def create_groups(count)
+        Array.new(count) { |i| @project.main_group.new_group("uuid-group-#{i}") }
+      end
+
+      def assert_unique_project_uuids
+        uuids = @project.objects.map(&:uuid)
+        uuids.uniq.size.should == uuids.size
+        @project.objects_by_uuid[@project.root_object.uuid].should == @project.root_object
+        @project.root_object.class.should == Xcodeproj::Project::Object::PBXProject
+      end
+
+      it 'generates unique UUIDs across batch boundaries' do
+        created = create_groups(250)
+        created.map(&:uuid).uniq.size.should == created.size
+        assert_unique_project_uuids
+      end
+
+      it 'does not reuse existing UUIDs after TargetUUIDGenerator when creating more than one batch of objects' do
+        @project.new_target(:static_library, 'NativeTarget1', :ios)
+        Installer::TargetUUIDGenerator.new(@project).generate!
+
+        existing_uuids = @project.objects.map(&:uuid)
+        root_uuid = @project.root_object.uuid
+        created = create_groups(150)
+        created_uuids = created.map(&:uuid)
+
+        created_uuids.uniq.size.should == created_uuids.size
+        created_uuids.should.not.include root_uuid
+        (created_uuids & existing_uuids).should.be.empty
+        assert_unique_project_uuids
+      end
+
+      it 'does not reuse existing UUIDs after UUIDGenerator when creating more than one batch of objects' do
+        existing_before = @project.objects.map(&:uuid)
+        Xcodeproj::Project::UUIDGenerator.new([@project]).generate!
+
+        existing_uuids = @project.objects.map(&:uuid)
+        root_uuid = @project.root_object.uuid
+        created = create_groups(150)
+        created_uuids = created.map(&:uuid)
+
+        created_uuids.uniq.size.should == created_uuids.size
+        created_uuids.should.not.include root_uuid
+        (created_uuids & existing_uuids).should.be.empty
+        (created_uuids & existing_before).should.be.empty
+        assert_unique_project_uuids
+      end
+    end
+
+    #-------------------------------------------------------------------------#
+
     describe 'Pod Groups' do
       describe '#add_pod_group' do
         before do
